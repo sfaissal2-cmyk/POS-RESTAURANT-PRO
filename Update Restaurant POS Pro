@@ -1,504 +1,813 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Restaurant POS Pro</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>POS RESTAURANT PRO</title>
 <style>
+:root{--bg:#f3f5f9;--dark:#101827;--nav:#182437;--gold:#d69b35;--text:#202b3c;--muted:#788397;--border:#e4e8ef;--green:#16845b;--red:#d74b4b}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033}
-header{background:#14243a;color:white;padding:20px;display:flex;justify-content:space-between;align-items:center}
-header h1{margin:0;font-size:23px}
-nav{display:flex;gap:8px;flex-wrap:wrap;padding:15px;background:white}
-button{border:0;padding:11px 16px;border-radius:7px;background:#2563eb;color:white;cursor:pointer}
-button:hover{opacity:.85}
-.secondary{background:#64748b}
-.danger{background:#dc2626}
-main{max-width:1250px;margin:20px auto;padding:0 15px}
-.panel{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 2px 8px #0001}
-h2{font-size:19px;margin-top:0}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-label{display:block;font-size:13px;color:#64748b;margin-bottom:5px}
-input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;margin-bottom:12px}
-.layout{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
-.product{background:#f8fafc;color:#172033;border:1px solid #e2e8f0;text-align:left}
-.product strong{display:block;margin-bottom:8px}
-.product span{color:#15803d;font-weight:bold}
-table{width:100%;border-collapse:collapse}
-th,td{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left}
-.total{text-align:right;font-size:20px;font-weight:bold;margin:15px 0}
-.hidden{display:none}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.ticket{max-width:380px;margin:auto;font-size:13px;color:#111}
-.ticket h2{text-align:center}
-.ticket table{font-size:12px}
-.stat{background:#eff6ff;padding:18px;border-radius:8px}
-.stat b{font-size:22px;display:block;margin-top:8px}
-@media(max-width:750px){.layout,.grid{grid-template-columns:1fr}header{flex-wrap:wrap}}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:9px;padding:11px 14px;font-weight:700}
+.topbar{background:var(--dark);color:#fff;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{font-size:19px;font-weight:900}.brand span{color:var(--gold)}
+.topinfo{font-size:12px;color:#d1d9e5}
+.mode-switch{display:flex;gap:6px}.mode-switch button{background:#293b55;color:#fff}
+.mode-switch button.active{background:var(--gold);color:#211807}
+.layout{display:flex;min-height:calc(100vh - 60px)}
+.sidebar{width:220px;background:var(--nav);padding:14px 10px;flex-shrink:0}
+.nav{display:block;width:100%;text-align:left;background:transparent;color:#d6deeb;margin:4px 0;padding:12px}
+.nav.active,.nav:hover{background:#293b55;color:#fff}
+.nav small{display:block;color:#91a1b9;font-size:10px;margin-top:3px}
+main{padding:20px;flex:1;min-width:0}
+.page{display:none}.page.active{display:block}
+h1{font-size:24px;margin:0 0 7px}
+.subtitle{color:var(--muted);font-size:13px;margin-bottom:18px}
+.panel,.stat,.cart{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:15px}
+.panel h3{margin:0 0 13px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat small{color:var(--muted)}.stat strong{display:block;font-size:23px;margin-top:8px}
+.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:11px;min-width:0;flex:1}
+.field label{font-size:12px;color:#657186;font-weight:700}
+input,select{border:1px solid var(--border);padding:11px;border-radius:8px;background:#fff;color:var(--text);width:100%;min-width:0}
+.primary{background:var(--gold);color:#211807}.dark{background:var(--dark);color:#fff}
+.green{background:var(--green);color:#fff}.danger{background:#fff0f0;color:var(--red)}
+.light{background:#edf1f6;color:#344256}.smallbtn{padding:7px 9px;font-size:12px}
+.categorybar{display:flex;gap:7px;overflow:auto;margin:12px 0;padding-bottom:5px}
+.categorybar button{white-space:nowrap;background:#e8edf4;color:#344256}
+.categorybar button.active{background:var(--dark);color:#fff}
+.pos{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:14px}
+.products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.product{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;text-align:left;min-height:95px}
+.product strong{display:block;font-size:14px;margin-bottom:8px}
+.product span{font-size:13px;color:#a36d14;font-weight:800}
+.product small{display:block;color:var(--muted);margin-top:5px}
+.cart{align-self:start;margin:0}.cartitem{padding:9px 0;border-bottom:1px solid var(--border)}
+.cartitem strong{font-size:13px}.qty{display:flex;align-items:center;gap:7px;margin-top:7px}
+.qty button{padding:4px 9px;background:#edf1f6}
+.totalrow{display:flex;justify-content:space-between;padding:5px 0;font-size:13px}
+.totalrow.final{font-size:19px;font-weight:800;border-top:1px solid var(--border);margin-top:7px;padding-top:11px}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:580px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--border);font-size:13px}
+th{background:#f7f8fa;color:#68758a}
+.logo-preview{width:75px;height:75px;object-fit:contain;border:1px solid var(--border);border-radius:8px}
+.empty{text-align:center;color:var(--muted);padding:24px}
+.modal{position:fixed;inset:0;background:#10182799;display:none;align-items:center;justify-content:center;padding:12px;z-index:20}
+.modal.open{display:flex}
+.modalbox{background:#fff;border-radius:14px;padding:18px;width:min(620px,100%);max-height:94vh;overflow:auto}
+.ticket{background:#fff;color:#111;width:80mm;max-width:100%;margin:auto;padding:4mm;font-family:Arial,sans-serif;font-size:12px}
+.ticket.center{text-align:center}.ticket .line{border-top:1px dashed #555;margin:8px 0}
+.ticket table{min-width:0}.ticket th,.ticket td{padding:4px 1px;font-size:11px;background:#fff;color:#111}
+.ticket .t-total{font-size:15px;font-weight:bold}
+.ticket img{max-width:65px;max-height:60px;object-fit:contain}
+.ticket h2{font-size:18px;margin:5px 0}
+.ticket-design-2{border:1px solid #111;padding:7px}
+.ticket-design-3{font-family:monospace;letter-spacing:.1px}
+#ticketPreview{background:#e7ebf0;padding:12px;overflow:auto}
+.notice{font-size:12px;color:#64748b;line-height:1.5;background:#f1f5f9;padding:10px;border-radius:8px}
+.status{padding:9px;border-radius:8px;background:#f1f5f9;font-size:13px;margin:8px 0}
+.status.ok{background:#e9f7f0;color:#126343}.status.warn{background:#fff7e6;color:#875b12}
+.mobile-only{display:none}.desktop-only{display:block}
+.mobile-mode .layout{display:block}
+.mobile-mode .sidebar{width:100%;display:flex;overflow-x:auto;padding:7px;position:sticky;top:0;z-index:5}
+.mobile-mode .nav{min-width:95px;text-align:center;font-size:12px;padding:10px 7px;margin:0 3px}
+.mobile-mode .nav small{display:none}.mobile-mode main{padding:12px}
+.mobile-mode .pos{grid-template-columns:1fr}
+.mobile-mode .products{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mobile-mode .product{min-height:112px;padding:14px}
+.mobile-mode .product strong{font-size:15px}
+.mobile-mode .cart{position:sticky;bottom:4px;z-index:4;box-shadow:0 2px 16px #0002;max-height:48vh;overflow:auto}
+.mobile-mode .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mobile-mode button{min-height:42px}
+.mobile-mode .field input,.mobile-mode .field select{min-height:44px}
+.mobile-mode .desktop-only{display:none!important}
+.mobile-mode .mobile-only{display:block}
+.paper-58 .ticket{width:58mm;padding:3mm}
+.paper-58 #ticketPreview{max-width:100%}
+@media(max-width:1000px){.pos{grid-template-columns:1fr}.products{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){
+.layout{display:block}.sidebar{width:100%;display:flex;overflow-x:auto;padding:7px}
+.nav{min-width:95px;text-align:center;font-size:12px;padding:10px 7px}
+.nav small{display:none}main{padding:12px}
+.grid{grid-template-columns:repeat(2,1fr)}
+.products{grid-template-columns:repeat(2,minmax(0,1fr))}
+.topbar{padding:10px}.brand{font-size:16px}h1{font-size:21px}
+.pos{grid-template-columns:1fr}.cart{position:static}
+.mode-switch button{padding:9px;font-size:12px}
+}
 @media print{
-body{background:white}
-header,nav,main>.no-print{display:none!important}
-#printArea{display:block!important;box-shadow:none}
+body *{visibility:hidden!important}
+#ticketPreview,#ticketPreview *{visibility:visible!important}
+#ticketPreview{position:absolute;left:0;top:0;width:var(--paper-width,80mm);padding:0;background:#fff}
+.ticket{width:var(--paper-width,80mm);max-width:none;margin:0;padding:3mm}
+.no-print{display:none!important}
 }
 </style>
 </head>
 <body>
 
-<header>
-<div>
-<h1>Restaurant POS Pro</h1>
-<small>Professional Restaurant Management</small>
+<header class="topbar">
+<div class="brand">POS <span>RESTAURANT PRO</span></div>
+<div class="topinfo" id="topRestaurant">Aucun restaurant sélectionné</div>
+<div class="topinfo" id="clock"></div>
+<div class="mode-switch">
+<button id="desktopModeBtn" onclick="setMode('desktop')">🖥️ Ordinateur</button>
+<button id="mobileModeBtn" onclick="setMode('mobile')">📱 Mobile</button>
 </div>
-<div>Version 1.0 PRO</div>
 </header>
 
-<nav class="no-print">
-<button onclick="tab('sale')">Caisse</button>
-<button class="secondary" onclick="tab('restaurants')">Restaurants</button>
-<button class="secondary" onclick="tab('products')">Produits</button>
-<button class="secondary" onclick="tab('history')">Historique</button>
-<button class="secondary" onclick="tab('stats')">Statistiques</button>
-<button class="secondary" onclick="tab('settings')">Paramètres</button>
-</nav>
+<div class="layout">
+<aside class="sidebar">
+<button class="nav active" data-page="caisse">🛒 Caisse<small>Nouvelle vente</small></button>
+<button class="nav" data-page="restaurants">🏪 Restaurants<small>Gestion</small></button>
+<button class="nav" data-page="menu">🍽️ Menu<small>Produits et prix</small></button>
+<button class="nav" data-page="historique">🧾 Historique<small>Tickets et ventes</small></button>
+<button class="nav" data-page="statistiques">📊 Statistiques<small>Chiffre d'affaires</small></button>
+<button class="nav" data-page="parametres">⚙️ Paramètres<small>Réglages</small></button>
+<button class="nav" data-page="imprimante">🖨️ Imprimante<small>Bluetooth / papier</small></button>
+</aside>
 
 <main>
-
-<section id="sale" class="page">
-<div class="panel no-print">
-<h2>Nouvelle vente</h2>
-<div class="grid">
-<div><label>Restaurant</label><select id="activeRestaurant" onchange="renderSale()"></select></div>
-<div><label>Nom du serveur</label><input id="server" placeholder="Nom du serveur"></div>
-<div><label>Date du ticket</label><input type="date" id="saleDate"></div>
-<div><label>Heure du ticket</label><input type="time" id="saleTime"></div>
+<section class="page active" id="page-caisse">
+<h1>Point de vente</h1>
+<div class="subtitle">Gestion rapide des commandes et encaissements.</div>
+<div class="row between">
+<div class="field" style="max-width:350px">
+<label>Restaurant actif</label><select id="activeRestaurant"></select>
 </div>
-<label>Nom du client</label>
-<input id="customer" placeholder="Client facultatif">
-</div>
-
-<div class="layout no-print">
-<div class="panel">
-<h2>Menu des produits</h2>
-<div id="productButtons" class="products"></div>
-</div>
-<div class="panel">
-<h2>Ticket en cours</h2>
-<div id="cart"></div>
-<div class="total" id="total">Total TTC : 0,00 DH</div>
-<div class="actions">
-<button onclick="checkout()">Valider et imprimer</button>
-<button class="danger" onclick="clearCart()">Vider</button>
+<div class="field" style="max-width:200px">
+<label>Nom du serveur</label><input id="serverName" placeholder="Serveur">
 </div>
 </div>
+<div class="pos">
+<div>
+<input id="productSearch" placeholder="🔎 Rechercher un plat..." oninput="renderProducts()">
+<div class="categorybar" id="categoryBar"></div>
+<div class="products" id="productsGrid"></div>
 </div>
-<div id="printArea" class="panel hidden"></div>
+<div class="cart">
+<div class="row between"><h3>Commande</h3><button class="light smallbtn" onclick="clearCart()">Vider</button></div>
+<div id="cartItems"><div class="empty">Aucun article</div></div>
+<div class="totals">
+<div class="totalrow"><span>Total HT</span><strong id="cartHT">0,00 DH</strong></div>
+<div class="totalrow"><span>TVA (20%)</span><strong id="cartVAT">0,00 DH</strong></div>
+<div class="totalrow final"><span>TOTAL TTC</span><strong id="cartTTC">0,00 DH</strong></div>
+</div>
+<div class="field" style="margin-top:10px">
+<label>Mode de paiement</label>
+<select id="payment"><option>Espèces</option><option>Carte bancaire</option><option>Virement</option><option>Autre</option></select>
+</div>
+<div class="field">
+<label>Type de commande</label>
+<select id="orderType"><option>Sur place</option><option>À emporter</option><option>Livraison</option></select>
+</div>
+<button class="primary" style="width:100%;margin-top:7px" onclick="checkout()">VALIDER ET IMPRIMER</button>
+</div>
+</div>
 </section>
 
-<section id="restaurants" class="page hidden">
+<section class="page" id="page-restaurants">
+<h1>Gestion des restaurants</h1>
+<div class="subtitle">Chaque restaurant dispose de ses propres informations.</div>
 <div class="panel">
-<h2>Créer / Modifier un restaurant</h2>
+<h3 id="restaurantFormTitle">Ajouter un restaurant</h3>
 <input type="hidden" id="restaurantId">
-<label>Nom du restaurant</label><input id="rName" placeholder="Nom du restaurant">
-<label>Adresse</label><input id="rAddress">
+<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+<div class="field"><label>Nom du restaurant *</label><input id="rName" placeholder="Ex : Restaurant Central"></div>
+<div class="field"><label>Nom du serveur par défaut</label><input id="rServer" placeholder="Serveur"></div>
+<div class="field"><label>Adresse</label><input id="rAddress" placeholder="Adresse complète"></div>
+<div class="field"><label>Téléphone 1</label><input id="rPhone1" placeholder="06..."></div>
+<div class="field"><label>Téléphone 2</label><input id="rPhone2" placeholder="05..."></div>
+<div class="field"><label>Logo du restaurant</label><input id="rLogo" type="file" accept="image/*"></div>
+</div>
+<div class="row">
+<img id="logoPreview" class="logo-preview" alt="Logo">
+<button class="primary" onclick="saveRestaurant()">Enregistrer</button>
+<button class="light" onclick="resetRestaurantForm()">Annuler</button>
+</div>
+</div>
+<div class="panel"><h3>Mes restaurants</h3><div id="restaurantList"></div></div>
+</section>
+
+<section class="page" id="page-menu">
+<h1>Gestion du menu</h1>
+<div class="subtitle">Les prix sont modifiables pour chaque catalogue partagé.</div>
+<div class="panel">
+<h3>Ajouter / modifier un produit</h3>
+<input type="hidden" id="productId">
+<div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="field"><label>Nom du produit</label><input id="pName" placeholder="Nom du plat"></div>
+<div class="field"><label>Catégorie</label><select id="pCategory"></select></div>
+<div class="field"><label>Prix TTC (DH)</label><input id="pPrice" type="number" min="0" step=".5"></div>
+</div>
+<button class="primary" onclick="saveProduct()">Enregistrer le produit</button>
+<button class="light" onclick="resetProductForm()">Annuler</button>
+</div>
+<div class="panel">
+<div class="row between"><h3>Catalogue</h3><button class="light smallbtn" onclick="resetDefaultMenu()">Réinitialiser le menu initial</button></div>
+<div id="menuList"></div>
+</div>
+</section>
+
+<section class="page" id="page-historique">
+<h1>Historique des ventes</h1>
+<div class="subtitle">Consultez, réimprimez ou modifiez la date et l'heure d'un ticket.</div>
+<div class="panel">
+<div class="row">
+<input type="date" id="historyDate" onchange="renderHistory()" style="max-width:200px">
+<button class="light" onclick="document.getElementById('historyDate').value='';renderHistory()">Toutes les dates</button>
+</div>
+<div id="historyList" style="margin-top:14px"></div>
+</div>
+</section>
+
+<section class="page" id="page-statistiques">
+<h1>Tableau de bord</h1>
+<div class="subtitle">Suivi des performances du restaurant sélectionné.</div>
 <div class="grid">
-<div><label>Téléphone 1</label><input id="rPhone"></div>
-<div><label>Téléphone 2</label><input id="rPhone2"></div>
+<div class="stat"><small>Chiffre d'affaires TTC</small><strong id="sCA">0 DH</strong></div>
+<div class="stat"><small>Nombre de tickets</small><strong id="sCount">0</strong></div>
+<div class="stat"><small>Panier moyen</small><strong id="sAverage">0 DH</strong></div>
+<div class="stat"><small>TVA collectée</small><strong id="sVAT">0 DH</strong></div>
 </div>
-<label>Nom du serveur par défaut</label><input id="rServer">
-<label>Logo du restaurant</label><input type="file" id="rLogo" accept="image/*">
-<label>Modèle du ticket</label>
-<select id="rTemplate">
-<option value="classic">Classique</option>
-<option value="detailed">Détaillé</option>
-<option value="compact">Compact</option>
-<option value="modern">Moderne</option>
-</select>
-<div class="actions">
-<button onclick="saveRestaurant()">Enregistrer</button>
-<button class="secondary" onclick="resetRestaurant()">Nouveau</button>
-</div>
-</div>
-<div class="panel"><h2>Liste des restaurants</h2><div id="restaurantList"></div></div>
+<div class="panel" style="margin-top:16px"><h3>Ventes des 7 derniers jours</h3><div id="salesChart"></div></div>
+<div class="panel"><h3>Dernières ventes</h3><div id="recentSales"></div></div>
 </section>
 
-<section id="products" class="page hidden">
+<section class="page" id="page-imprimante">
+<h1>Configuration de l'imprimante</h1>
+<div class="subtitle">Réglez le papier et essayez la connexion Bluetooth depuis votre téléphone Android.</div>
 <div class="panel">
-<h2>Ajouter un produit</h2>
-<label>Nom du produit</label><input id="pName">
-<label>Catégorie</label><input id="pCategory" placeholder="Boissons, plats...">
-<label>Prix TTC (DH)</label><input type="number" id="pPrice" min="0" step=".01">
-<button onclick="addProduct()">Ajouter le produit</button>
+<h3>1. Format du ticket</h3>
+<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+<div class="field"><label>Largeur du papier</label>
+<select id="paperSize" onchange="savePrinterSettings()">
+<option value="80">80 mm – imprimante standard</option>
+<option value="58">58 mm – mini imprimante</option>
+</select></div>
+<div class="field"><label>Taille du texte</label>
+<select id="paperFont" onchange="savePrinterSettings()">
+<option value="normal">Normale</option><option value="small">Petite</option><option value="large">Grande</option>
+</select></div>
+<div class="field"><label>Marge du ticket</label>
+<select id="paperMargin" onchange="savePrinterSettings()">
+<option value="2">Étroit</option><option value="3">Normal</option><option value="4">Large</option>
+</select></div>
+<div class="field"><label>Mode d'impression</label>
+<select id="printMethod" onchange="savePrinterSettings()">
+<option value="browser">Impression Android / navigateur</option>
+<option value="ble">Bluetooth BLE direct (compatible)</option>
+</select></div>
 </div>
-<div class="panel"><h2>Catalogue et prix par restaurant</h2><div id="productList"></div></div>
+<button class="primary" onclick="savePrinterSettings()">Enregistrer les réglages</button>
+<div class="notice" style="margin-top:10px">Le format choisi adapte le ticket à 58 ou 80 mm. Le navigateur Android peut afficher la fenêtre d'impression système. La connexion directe Bluetooth nécessite une imprimante BLE compatible avec l'écriture ESC/POS.</div>
+</div>
+
+<div class="panel">
+<h3>2. Connexion Bluetooth BLE</h3>
+<div class="row">
+<button class="dark" onclick="connectPrinter()">🔵 Rechercher / connecter</button>
+<button class="light" onclick="disconnectPrinter()">Déconnecter</button>
+<button class="green" onclick="testPrinter()">Imprimer un test</button>
+</div>
+<div id="printerStatus" class="status">Aucune imprimante BLE connectée.</div>
+<p class="notice">Important : Chrome Android ne prend pas en charge directement la plupart des imprimantes Bluetooth classiques (SPP). Si votre imprimante est SPP uniquement, associez-la dans les paramètres Bluetooth Android puis utilisez son application/service d'impression ou l'impression système du navigateur. Le bouton de connexion ici concerne les imprimantes BLE compatibles.</p>
+</div>
+
+<div class="panel">
+<h3>3. Guide Android</h3>
+<ol>
+<li>Activez le Bluetooth du téléphone et allumez l'imprimante.</li>
+<li>Appuyez sur « Rechercher / connecter » et choisissez l'imprimante si elle apparaît.</li>
+<li>Si elle n'apparaît pas, vérifiez si le modèle est BLE ou Bluetooth classique SPP.</li>
+<li>Pour l'impression système, appuyez sur Imprimer dans l'aperçu du ticket puis choisissez le service disponible sur Android.</li>
+</ol>
+<button class="primary" onclick="openPage('parametres')">Retour aux paramètres</button>
+</div>
 </section>
 
-<section id="history" class="page hidden">
-<div class="panel"><h2>Historique des tickets</h2><div id="historyList"></div></div>
-</section>
-
-<section id="stats" class="page hidden">
+<section class="page" id="page-parametres">
+<h1>Paramètres et sauvegarde</h1>
+<div class="subtitle">Configuration des tickets et sauvegarde des données.</div>
 <div class="panel">
-<h2>Tableau de bord</h2>
-<div id="statistics" class="grid"></div>
-<div id="restaurantStats"></div>
+<h3>Modèle de ticket</h3>
+<div class="field"><label>Modèle par défaut</label>
+<select id="defaultTicket">
+<option value="1">Modèle 1 – Classique</option>
+<option value="2">Modèle 2 – Encadré</option>
+<option value="3">Modèle 3 – Compact</option>
+</select></div>
+<div class="field"><label>Afficher le nom du serveur sur le ticket</label>
+<select id="showServer"><option value="yes">Oui</option><option value="no">Non</option></select></div>
+<button class="primary" onclick="saveSettings()">Enregistrer les paramètres</button>
 </div>
-</section>
 
-<section id="settings" class="page hidden">
 <div class="panel">
-<h2>Gestion des données</h2>
-<p>Exporter une sauvegarde du système POS.</p>
-<button onclick="exportData()">Exporter JSON</button>
-<br><br>
-<label>Importer une sauvegarde</label>
-<input type="file" accept=".json" onchange="importData(event)">
+<h3>Stockage et sauvegarde</h3>
+<p class="notice">Les données sont enregistrées sur cet appareil. Exportez régulièrement une sauvegarde JSON pour ne pas perdre vos ventes.</p>
+<div class="row">
+<button class="green" onclick="exportData()">Exporter mes données JSON</button>
+<label class="light" style="padding:11px;border-radius:8px;cursor:pointer">Importer une sauvegarde<input type="file" accept=".json" onchange="importData(event)" hidden></label>
 </div>
+<p id="cloudStatus" style="font-size:12px;color:#68758a;margin-top:12px">Synchronisation cloud : non configurée.</p>
+</div>
+
 <div class="panel">
-<h2>Stockage</h2>
-<p>Cette version utilise le stockage local du navigateur.</p>
-<p>La synchronisation entre plusieurs appareils nécessitera une base de données en ligne et une authentification.</p>
+<h3>Synchronisation Supabase (optionnelle)</h3>
+<div class="field"><label>URL du projet Supabase</label><input id="sbURL" placeholder="https://xxxx.supabase.co"></div>
+<div class="field"><label>Clé publique anon</label><input id="sbKEY" placeholder="Clé publique du projet"></div>
+<button class="primary" onclick="connectCloud()">Connecter le stockage en ligne</button>
+<button class="light" onclick="syncCloud()">Synchroniser maintenant</button>
+<p class="notice">N'utilisez jamais une clé secrète ou service_role dans ce fichier public. Supabase nécessite une table app_state et des règles d'accès configurées.</p>
+</div>
+
+<div class="panel">
+<h3>Informations</h3>
+<p>POS RESTAURANT PRO – Gestion de caisse multi-restaurants.</p>
+<p>Devise : Dirham marocain (MAD) · TVA : 20 %</p>
 </div>
 </section>
 </main>
+</div>
+
+<div class="modal" id="ticketModal">
+<div class="modalbox">
+<div class="row between"><h2>Ticket de caisse</h2><button class="light smallbtn" onclick="closeTicket()">✕</button></div>
+<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+<div class="field"><label>Modèle</label>
+<select id="ticketStyle" onchange="renderTicket()">
+<option value="1">Classique</option><option value="2">Encadré</option><option value="3">Compact</option>
+</select></div>
+<div class="field"><label>Format papier</label>
+<select id="ticketPaper" onchange="setPaper(this.value)">
+<option value="80">80 mm</option><option value="58">58 mm</option>
+</select></div>
+<div class="field"><label>Date du ticket</label><input id="ticketDate" type="date" onchange="renderTicket()"></div>
+<div class="field"><label>Heure du ticket</label><input id="ticketTime" type="time" onchange="renderTicket()"></div>
+</div>
+<div id="ticketPreview"></div>
+<div class="row" style="margin-top:12px">
+<button class="dark" style="flex:1" onclick="printTicket()">🖨️ Imprimer</button>
+<button class="primary" onclick="saveTicketDate()">Enregistrer date/heure</button>
+</div>
+<div class="row" style="margin-top:8px">
+<button class="green" style="flex:1" onclick="printTicketBluetooth()">Imprimer Bluetooth BLE</button>
+</div>
+</div>
+</div>
 
 <script>
-const VAT=20;
-const money=n=>(Number(n)||0).toFixed(2)+" DH";
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-
-let db=JSON.parse(localStorage.getItem("restaurantPOS"))||{
-restaurants:[],products:[],tickets:[]
-};
-let cart=[];
-
-function persist(){
-localStorage.setItem("restaurantPOS",JSON.stringify(db));
-renderAll();
-}
-
-function active(){
-return db.restaurants.find(r=>r.id===document.getElementById("activeRestaurant").value)||db.restaurants[0];
-}
-
-function tab(id){
-document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
-document.getElementById(id).classList.remove("hidden");
-renderAll();
-}
-
-function init(){
-if(!db.restaurants.length){
-db.restaurants.push({
-id:uid(),name:"Mon restaurant",address:"",
-phone:"",phone2:"",server:"",logo:"",
-template:"classic",prices:{}
-});
-db.products=[
-{id:uid(),name:"Café",category:"Boissons",price:10},
-{id:uid(),name:"Eau",category:"Boissons",price:8},
-{id:uid(),name:"Plat du jour",category:"Plats",price:45}
+const CATEGORIES=["Entrées","Fast-food","Pizza","Tajine","Boissons","Desserts"];
+const DEFAULT_PRODUCTS=[
+["Salade marocaine","Entrées",30],["Salade César","Entrées",28],["Salade grecque","Entrées",25],["Zaalouk","Entrées",25],["Taktouka","Entrées",25],["Harira","Entrées",18],["Pastilla au poulet","Entrées",50],["Assortiment de briouates","Entrées",45],
+["Burger classique","Fast-food",35],["Cheeseburger","Fast-food",40],["Chicken burger","Fast-food",40],["Shawarma poulet","Fast-food",45],["Pasticcio poulet","Fast-food",45],["Pasticcio viande hachée","Fast-food",55],["Tacos poulet","Fast-food",45],["Panini mixte","Fast-food",40],
+["Pizza Margherita","Pizza",52],["Pizza thon","Pizza",69],["Pizza poulet","Pizza",66],["Pizza Bolognaise","Pizza",69],["Pizza quatre saisons","Pizza",66],["Pizza quatre fromages","Pizza",75],["Pizza pepperoni","Pizza",70],["Pizza fruits de mer","Pizza",90],
+["Tajine poulet citron confit","Tajine",75],["Tajine kefta aux œufs","Tajine",70],["Tajine bœuf aux pruneaux","Tajine",95],["Tajine poulet daghmira","Tajine",69],["Tajine de crevettes Pil Pil","Tajine",75],["Tajine de viande aux légumes","Tajine",80],["Couscous au poulet","Tajine",90],["Couscous à la viande","Tajine",100],
+["Eau minérale 50 cl","Boissons",8],["Eau minérale 1,5 L","Boissons",15],["Eau gazeuse","Boissons",20],["Coca-Cola","Boissons",15],["Sprite","Boissons",15],["Fanta","Boissons",15],["Jus d'orange frais","Boissons",30],["Thé marocain","Boissons",25],
+["Tiramisu","Desserts",35],["Moelleux au chocolat","Desserts",60],["Tarte au citron","Desserts",40],["Salade de fruits","Desserts",25],["Crêpe chocolat","Desserts",30],["Cheesecake","Desserts",45],["Glace deux boules","Desserts",25],["Pâtisserie marocaine","Desserts",25]
 ];
+
+// Conservation de la clé de stockage de l'ancienne version.
+const STORAGE_KEY="restaurantPOS_PRO_V3";
+let db=loadDB(),activeCategory="Tous",cart=[],currentTicket=null,editingLogo="",cloud=null,bleDevice=null,bleCharacteristic=null;
+
+function loadDB(){
+ try{
+  const d=JSON.parse(localStorage.getItem(STORAGE_KEY));
+  if(d&&Array.isArray(d.restaurants)){d.settings=d.settings||{};return d}
+ }catch(e){}
+ return {restaurants:[],products:DEFAULT_PRODUCTS.map((p,i)=>({id:"p"+i,name:p[0],category:p[1],price:p[2]})),tickets:[],settings:{ticketStyle:"1",paperSize:"80",paperFont:"normal",paperMargin:"3",printMethod:"browser",showServer:"yes",mode:"desktop"}};
 }
-const now=new Date();
-document.getElementById("saleDate").value=now.toLocaleDateString("en-CA");
-document.getElementById("saleTime").value=now.toTimeString().slice(0,5);
-persist();
+function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(db));updateTop()}
+function money(n){return Number(n||0).toLocaleString("fr-MA",{minimumFractionDigits:2,maximumFractionDigits:2})+" DH"}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function active(){return db.restaurants.find(r=>r.id===document.getElementById("activeRestaurant").value)||db.restaurants[0]}
+function tickets(){let r=active();return db.tickets.filter(t=>!r||t.restaurantId===r.id)}
+function totals(items){const ttc=items.reduce((s,i)=>s+i.price*i.qty,0);return{ttc,ht:ttc/1.2,vat:ttc-ttc/1.2}}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function updateTop(){const r=active();document.getElementById("topRestaurant").textContent=r?r.name:"Aucun restaurant sélectionné"}
+function init(){
+ document.getElementById("pCategory").innerHTML=CATEGORIES.map(c=>`<option>${c}</option>`).join("");
+ document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>showPage(b.dataset.page,b));
+ document.getElementById("activeRestaurant").onchange=()=>{cart=[];renderAll();document.getElementById("serverName").value=active()?.server||""};
+ document.getElementById("rLogo").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;
+  if(f.size>700000){alert("Choisissez un logo de moins de 700 Ko.");return}
+  const rd=new FileReader();rd.onload=()=>{editingLogo=rd.result;document.getElementById("logoPreview").src=editingLogo};rd.readAsDataURL(f)
+ });
+ loadPrinterSettings();
+ document.getElementById("defaultTicket").value=db.settings.ticketStyle||"1";
+ document.getElementById("showServer").value=db.settings.showServer||"yes";
+ setMode(db.settings.mode||((innerWidth<700)?"mobile":"desktop"));
+ renderAll();
+ if(!db.restaurants.length)showPage("restaurants");
+ setInterval(()=>document.getElementById("clock").textContent=new Date().toLocaleString("fr-MA"),1000);
 }
+
+function setMode(mode){
+ document.body.classList.toggle("mobile-mode",mode==="mobile");
+ db.settings.mode=mode;persist();
+ document.getElementById("mobileModeBtn").classList.toggle("active",mode==="mobile");
+ document.getElementById("desktopModeBtn").classList.toggle("active",mode==="desktop");
+}
+function showPage(name,btn){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById("page-"+name).classList.add("active");
+ document.querySelectorAll(".nav").forEach(b=>b.classList.remove("active"));
+ (btn||document.querySelector(`[data-page="${name}"]`))?.classList.add("active");
+ renderAll();
+}
+function openPage(name){showPage(name)}
 
 function renderAll(){
-renderRestaurantSelect();
-renderRestaurants();
-renderSale();
-renderProductList();
-renderHistory();
-renderStats();
+ renderRestaurantSelect();renderRestaurants();renderCategoryBar();renderProducts();
+ renderCart();renderMenu();renderHistory();renderStats();updateTop();
 }
-
 function renderRestaurantSelect(){
-let s=document.getElementById("activeRestaurant");
-let old=s.value;
-s.innerHTML=db.restaurants.map(r=>
-`<option value="${r.id}">${esc(r.name)}</option>`
-).join("");
-if(db.restaurants.some(r=>r.id===old))s.value=old;
+ const s=document.getElementById("activeRestaurant"),old=s.value;
+ s.innerHTML=db.restaurants.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join("");
+ if(db.restaurants.some(r=>r.id===old))s.value=old;
+ if(!s.value&&db.restaurants.length)s.value=db.restaurants[0].id;
+ document.getElementById("serverName").value=active()?.server||"";
+}
+function renderRestaurants(){
+ document.getElementById("restaurantList").innerHTML=db.restaurants.length?
+ `<div class="tablewrap"><table><thead><tr><th>Logo</th><th>Restaurant</th><th>Adresse</th><th>Téléphones</th><th>Actions</th></tr></thead><tbody>
+ ${db.restaurants.map(r=>`<tr><td>${r.logo?`<img src="${r.logo}" width="40">`:"—"}</td><td><strong>${esc(r.name)}</strong><br><small>${esc(r.server||"")}</small></td><td>${esc(r.address||"")}</td><td>${esc(r.phone1||"")}<br>${esc(r.phone2||"")}</td><td><button class="light smallbtn" onclick="editRestaurant('${r.id}')">Modifier</button> <button class="danger smallbtn" onclick="deleteRestaurant('${r.id}')">Supprimer</button></td></tr>`).join("")}
+ </tbody></table></div>`:'<div class="empty">Aucun restaurant créé.</div>';
+}
+function resetRestaurantForm(){
+ ["restaurantId","rName","rServer","rAddress","rPhone1","rPhone2","rLogo"].forEach(id=>document.getElementById(id).value="");
+ editingLogo="";document.getElementById("logoPreview").src="";
+ document.getElementById("restaurantFormTitle").textContent="Ajouter un restaurant";
+}
+function editRestaurant(id){
+ const r=db.restaurants.find(x=>x.id===id);if(!r)return;
+ document.getElementById("restaurantId").value=id;
+ document.getElementById("rName").value=r.name;
+ document.getElementById("rServer").value=r.server||"";
+ document.getElementById("rAddress").value=r.address||"";
+ document.getElementById("rPhone1").value=r.phone1||"";
+ document.getElementById("rPhone2").value=r.phone2||"";
+ editingLogo=r.logo||"";document.getElementById("logoPreview").src=editingLogo;
+ document.getElementById("restaurantFormTitle").textContent="Modifier le restaurant";
+ showPage("restaurants");
+}
+function saveRestaurant(){
+ const name=document.getElementById("rName").value.trim();
+ if(!name){alert("Le nom du restaurant est obligatoire.");return}
+ const id=document.getElementById("restaurantId").value;
+ const data={id:id||uid(),name,server:document.getElementById("rServer").value.trim(),address:document.getElementById("rAddress").value.trim(),phone1:document.getElementById("rPhone1").value.trim(),phone2:document.getElementById("rPhone2").value.trim(),logo:editingLogo};
+ if(id)db.restaurants=db.restaurants.map(r=>r.id===id?data:r);else db.restaurants.push(data);
+ persist();resetRestaurantForm();renderAll();alert("Restaurant enregistré.");
+}
+function deleteRestaurant(id){
+ if(!confirm("Supprimer ce restaurant et ses tickets ?"))return;
+ db.restaurants=db.restaurants.filter(r=>r.id!==id);
+ db.tickets=db.tickets.filter(t=>t.restaurantId!==id);
+ persist();renderAll();
 }
 
-function renderSale(){
-let r=active();
-if(!r)return;
-document.getElementById("productButtons").innerHTML=
-db.products.map(p=>`
-<button class="product" onclick="addToCart('${p.id}')">
-<strong>${esc(p.name)}</strong>
-<span>${money(r.prices?.[p.id]??p.price)}</span>
-<small>${esc(p.category)}</small>
-</button>`).join("");
-document.getElementById("server").value=
-document.getElementById("server").value||r.server||"";
-renderCart();
+function renderCategoryBar(){
+ document.getElementById("categoryBar").innerHTML=["Tous",...CATEGORIES].map(c=>`<button class="${activeCategory===c?"active":""}" onclick="setCategory('${c}')">${c}</button>`).join("");
 }
-
+function setCategory(c){activeCategory=c;renderCategoryBar();renderProducts()}
+function renderProducts(){
+ const q=document.getElementById("productSearch").value.toLowerCase();
+ const ps=db.products.filter(p=>(activeCategory==="Tous"||p.category===activeCategory)&&p.name.toLowerCase().includes(q));
+ document.getElementById("productsGrid").innerHTML=ps.map(p=>`<button class="product" onclick="addToCart('${p.id}')"><strong>${esc(p.name)}</strong><span>${money(p.price)}</span><small>${esc(p.category)}</small></button>`).join("")||'<div class="empty">Aucun produit trouvé.</div>';
+}
 function addToCart(id){
-let p=db.products.find(x=>x.id===id);
-let r=active();
-if(!p||!r)return;
-let item=cart.find(x=>x.productId===id);
-if(item)item.qty++;
-else cart.push({
-productId:id,name:p.name,
-price:Number(r.prices?.[id]??p.price),qty:1
-});
-renderCart();
+ const p=db.products.find(x=>x.id===id);if(!p)return;
+ const i=cart.find(x=>x.id===id);if(i)i.qty++;else cart.push({...p,qty:1});
+ renderCart();
 }
-
+function changeQty(id,d){
+ const i=cart.find(x=>x.id===id);if(!i)return;
+ i.qty+=d;if(i.qty<=0)cart=cart.filter(x=>x.id!==id);
+ renderCart();
+}
+function clearCart(){cart=[];renderCart()}
 function renderCart(){
-let total=cart.reduce((s,x)=>s+x.price*x.qty,0);
-let vat=total*VAT/(100+VAT);
-document.getElementById("cart").innerHTML=cart.length?
-`<table>
-<tr><th>Produit</th><th>Qté</th><th>Prix TTC</th><th></th></tr>
-${cart.map((x,i)=>`
-<tr>
-<td>${esc(x.name)}</td>
-<td><input style="width:65px" type="number" min="1" value="${x.qty}" onchange="cart[${i}].qty=Math.max(1,+this.value);renderCart()"></td>
-<td>${money(x.price)}</td>
-<td><button class="danger" onclick="cart.splice(${i},1);renderCart()">×</button></td>
-</tr>`).join("")}
-</table>
-<p>HT : ${money(total-vat)}</p>
-<p>TVA 20% incluse : ${money(vat)}</p>`:
-"<p>Votre panier est vide.</p>";
-document.getElementById("total").textContent="Total TTC : "+money(total);
+ document.getElementById("cartItems").innerHTML=cart.length?
+ cart.map(i=>`<div class="cartitem"><div class="row between"><strong>${esc(i.name)}</strong><strong>${money(i.price*i.qty)}</strong></div><div class="qty"><button onclick="changeQty('${i.id}',-1)">−</button><span>${i.qty}</span><button onclick="changeQty('${i.id}',1)">+</button><small>${money(i.price)} / unité</small></div></div>`).join(""):'<div class="empty">Aucun article</div>';
+ const t=totals(cart);
+ document.getElementById("cartHT").textContent=money(t.ht);
+ document.getElementById("cartVAT").textContent=money(t.vat);
+ document.getElementById("cartTTC").textContent=money(t.ttc);
 }
 
-function clearCart(){cart=[];renderCart();}
+function saveProduct(){
+ const name=document.getElementById("pName").value.trim(),price=Number(document.getElementById("pPrice").value),category=document.getElementById("pCategory").value,id=document.getElementById("productId").value;
+ if(!name||!Number.isFinite(price)||price<0){alert("Vérifiez le nom et le prix.");return}
+ const p={id:id||uid(),name,price,category};
+ if(id)db.products=db.products.map(x=>x.id===id?p:x);else db.products.push(p);
+ persist();resetProductForm();renderAll();
+}
+function resetProductForm(){["productId","pName","pPrice"].forEach(id=>document.getElementById(id).value="")}
+function editProduct(id){
+ const p=db.products.find(x=>x.id===id);if(!p)return;
+ document.getElementById("productId").value=p.id;
+ document.getElementById("pName").value=p.name;
+ document.getElementById("pPrice").value=p.price;
+ document.getElementById("pCategory").value=p.category;
+ showPage("menu");
+}
+function deleteProduct(id){
+ if(!confirm("Supprimer ce produit ?"))return;
+ db.products=db.products.filter(p=>p.id!==id);persist();renderAll();
+}
+function renderMenu(){
+ document.getElementById("menuList").innerHTML=CATEGORIES.map(c=>{
+  const arr=db.products.filter(p=>p.category===c);
+  return `<h3 style="margin-top:17px">${c} (${arr.length})</h3><div class="tablewrap"><table><thead><tr><th>Produit</th><th>Prix TTC</th><th>Actions</th></tr></thead><tbody>
+  ${arr.map(p=>`<tr><td>${esc(p.name)}</td><td>${money(p.price)}</td><td><button class="light smallbtn" onclick="editProduct('${p.id}')">Modifier</button> <button class="danger smallbtn" onclick="deleteProduct('${p.id}')">Supprimer</button></td></tr>`).join("")}
+  </tbody></table></div>`;
+ }).join("");
+}
+function resetDefaultMenu(){
+ if(!confirm("Remplacer le catalogue par les produits initiaux ?"))return;
+ db.products=DEFAULT_PRODUCTS.map((p,i)=>({id:"p"+uid()+i,name:p[0],category:p[1],price:p[2]}));
+ persist();renderAll();
+}
 
 function checkout(){
-if(!cart.length)return alert("Panier vide !");
-let r=active();
-let total=cart.reduce((s,x)=>s+x.price*x.qty,0);
-let ticket={
-id:uid(),number:"T"+Date.now().toString().slice(-8),
-restaurantId:r.id,restaurantName:r.name,
-date:document.getElementById("saleDate").value,
-time:document.getElementById("saleTime").value,
-server:document.getElementById("server").value,
-customer:document.getElementById("customer").value,
-items:cart.map(x=>({...x})),total,
-vat:total*VAT/(100+VAT)
-};
-db.tickets.unshift(ticket);
-persist();
-printTicket(ticket);
-clearCart();
-document.getElementById("customer").value="";
+ const r=active();
+ if(!r){alert("Créez d'abord un restaurant.");showPage("restaurants");return}
+ if(!cart.length){alert("Ajoutez au moins un produit.");return}
+ const t=totals(cart),now=new Date();
+ currentTicket={
+ id:uid(),number:"T-"+Date.now().toString().slice(-8),restaurantId:r.id,
+ restaurantName:r.name,restaurantAddress:r.address,phone1:r.phone1,phone2:r.phone2,
+ logo:r.logo,server:document.getElementById("serverName").value||r.server||"",
+ items:cart.map(x=>({...x})),ht:t.ht,vat:t.vat,ttc:t.ttc,
+ payment:document.getElementById("payment").value,
+ orderType:document.getElementById("orderType").value,
+ date:now.toISOString().slice(0,10),time:now.toTimeString().slice(0,5),
+ style:db.settings.ticketStyle||"1"
+ };
+ db.tickets.unshift(currentTicket);persist();cart=[];renderAll();openTicket(currentTicket);
 }
-
-function printTicket(t){
-let r=db.restaurants.find(x=>x.id===t.restaurantId)||{};
-let rows=t.items.map(x=>`
-<tr><td>${esc(x.name)}<br>${x.qty} × ${money(x.price)}</td>
-<td style="text-align:right">${money(x.qty*x.price)}</td></tr>`).join("");
-let area=document.getElementById("printArea");
-area.classList.remove("hidden");
-area.innerHTML=`
-<div class="ticket">
-<div style="text-align:center">
-${r.logo?`<img src="${r.logo}" style="max-width:100px;max-height:75px">`:""}
-<h2>${esc(r.name)}</h2>
-<p>${esc(r.address)}</p>
-<p>${esc(r.phone)} ${esc(r.phone2)}</p>
-</div>
-<hr>
-<p>Ticket : ${t.number}</p>
-<p>Date : ${t.date} – ${t.time}</p>
-<p>Serveur : ${esc(t.server)}</p>
-${t.customer?`<p>Client : ${esc(t.customer)}</p>`:""}
-<hr><table>${rows}</table><hr>
-<p style="text-align:right">
-Total TTC : <b>${money(t.total)}</b><br>
-TVA 20% incluse : ${money(t.vat)}<br>
-HT : ${money(t.total-t.vat)}
-</p>
-<p style="text-align:center">Merci de votre visite !</p>
-</div>`;
-window.print();
-area.classList.add("hidden");
+function openTicket(t){
+ currentTicket=t;
+ document.getElementById("ticketStyle").value=t.style||db.settings.ticketStyle||"1";
+ document.getElementById("ticketPaper").value=db.settings.paperSize||"80";
+ document.getElementById("ticketDate").value=t.date;
+ document.getElementById("ticketTime").value=t.time;
+ setPaper(document.getElementById("ticketPaper").value);
+ renderTicket();document.getElementById("ticketModal").classList.add("open");
 }
-
-function saveRestaurant(){
-let id=document.getElementById("restaurantId").value||uid();
-let name=document.getElementById("rName").value.trim();
-if(!name)return alert("Saisissez le nom du restaurant.");
-let old=db.restaurants.find(r=>r.id===id)||{prices:{}};
-let file=document.getElementById("rLogo").files[0];
-function finish(logo){
-let r={
-...old,id,name,
-address:document.getElementById("rAddress").value,
-phone:document.getElementById("rPhone").value,
-phone2:document.getElementById("rPhone2").value,
-server:document.getElementById("rServer").value,
-template:document.getElementById("rTemplate").value,logo
-};
-let index=db.restaurants.findIndex(x=>x.id===id);
-if(index<0)db.restaurants.push(r);
-else db.restaurants[index]=r;
-persist();resetRestaurant();
+function renderTicket(){
+ if(!currentTicket)return;
+ const t=currentTicket,style=document.getElementById("ticketStyle").value;
+ const date=document.getElementById("ticketDate").value||t.date;
+ const time=document.getElementById("ticketTime").value||t.time;
+ const klass=style==="2"?"ticket-design-2":style==="3"?"ticket-design-3":"";
+ const serverLine=db.settings.showServer==="no"?"":`<div>Serveur : ${esc(t.server||"—")}</div>`;
+ document.getElementById("ticketPreview").innerHTML=`
+ <div class="ticket ${klass}">
+ <div class="${style==="1"?"center":""}">
+ ${t.logo?`<img src="${t.logo}">`:""}
+ <h2>${esc(t.restaurantName)}</h2>
+ ${t.restaurantAddress?`<div>${esc(t.restaurantAddress)}</div>`:""}
+ ${t.phone1?`<div>Tél: ${esc(t.phone1)}</div>`:""}
+ ${t.phone2?`<div>${esc(t.phone2)}</div>`:""}
+ </div>
+ <div class="line"></div>
+ <div>Ticket : ${esc(t.number)}</div>
+ <div>Date : ${date} ${time}</div>
+ ${serverLine}
+ <div>Commande : ${esc(t.orderType||"Sur place")}</div>
+ <div class="line"></div>
+ <table><thead><tr><th>Article</th><th>Qté</th><th>Prix</th></tr></thead>
+ <tbody>${t.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty}</td><td>${money(i.price*i.qty)}</td></tr>`).join("")}</tbody></table>
+ <div class="line"></div>
+ <div class="totalrow"><span>Total HT</span><strong>${money(t.ht)}</strong></div>
+ <div class="totalrow"><span>TVA 20%</span><strong>${money(t.vat)}</strong></div>
+ <div class="totalrow t-total"><span>TOTAL TTC</span><strong>${money(t.ttc)}</strong></div>
+ <div class="line"></div>
+ <div>Paiement : ${esc(t.payment)}</div>
+ <div class="center" style="margin-top:14px">Merci de votre visite !<br>À bientôt</div>
+ </div>`;
+ applyPaperStyles();
 }
-if(file){
-let reader=new FileReader();
-reader.onload=()=>finish(reader.result);
-reader.readAsDataURL(file);
-}else finish(old.logo||"");
+function saveTicketDate(){
+ if(!currentTicket)return;
+ currentTicket.date=document.getElementById("ticketDate").value;
+ currentTicket.time=document.getElementById("ticketTime").value;
+ currentTicket.style=document.getElementById("ticketStyle").value;
+ const i=db.tickets.findIndex(x=>x.id===currentTicket.id);
+ if(i>=0)db.tickets[i]=currentTicket;
+ persist();renderHistory();renderTicket();alert("Ticket mis à jour.");
 }
-
-function resetRestaurant(){
-["restaurantId","rName","rAddress","rPhone","rPhone2","rServer"].forEach(id=>document.getElementById(id).value="");
-document.getElementById("rLogo").value="";
-}
-
-function renderRestaurants(){
-document.getElementById("restaurantList").innerHTML=
-db.restaurants.map(r=>`
-<div style="padding:12px;border-bottom:1px solid #ddd">
-<b>${esc(r.name)}</b><br>${esc(r.address)}
-<div class="actions">
-<button class="secondary" onclick="editRestaurant('${r.id}')">Modifier</button>
-<button class="danger" onclick="deleteRestaurant('${r.id}')">Supprimer</button>
-</div></div>`).join("");
-}
-
-function editRestaurant(id){
-let r=db.restaurants.find(x=>x.id===id);
-if(!r)return;
-document.getElementById("restaurantId").value=id;
-document.getElementById("rName").value=r.name;
-document.getElementById("rAddress").value=r.address;
-document.getElementById("rPhone").value=r.phone;
-document.getElementById("rPhone2").value=r.phone2;
-document.getElementById("rServer").value=r.server;
-document.getElementById("rTemplate").value=r.template;
-tab("restaurants");
-}
-
-function deleteRestaurant(id){
-if(db.restaurants.length<=1)return alert("Gardez au moins un restaurant.");
-if(confirm("Supprimer ce restaurant ?")){
-db.restaurants=db.restaurants.filter(r=>r.id!==id);
-persist();
-}
-}
-
-function addProduct(){
-let name=document.getElementById("pName").value.trim();
-let price=Number(document.getElementById("pPrice").value);
-if(!name||document.getElementById("pPrice").value==="")return alert("Nom et prix obligatoires.");
-db.products.push({
-id:uid(),name,
-category:document.getElementById("pCategory").value,price
-});
-document.getElementById("pName").value="";
-document.getElementById("pCategory").value="";
-document.getElementById("pPrice").value="";
-persist();
-}
-
-function renderProductList(){
-document.getElementById("productList").innerHTML=db.products.length?
-`<table>
-<tr><th>Produit</th><th>Catégorie</th><th>Prix défaut</th>
-${db.restaurants.map(r=>`<th>${esc(r.name)}</th>`).join("")}<th></th></tr>
-${db.products.map(p=>`
-<tr><td>${esc(p.name)}</td><td>${esc(p.category)}</td><td>${money(p.price)}</td>
-${db.restaurants.map(r=>`
-<td><input style="width:90px" type="number" min="0" step=".01"
-value="${r.prices?.[p.id]??""}" placeholder="${p.price}"
-onchange="setPrice('${r.id}','${p.id}',this.value)"></td>`).join("")}
-<td><button class="danger" onclick="deleteProduct('${p.id}')">×</button></td>
-</tr>`).join("")}</table>`:"Aucun produit.";
-}
-
-function setPrice(rid,pid,value){
-let r=db.restaurants.find(x=>x.id===rid);
-r.prices=r.prices||{};
-if(value==="")delete r.prices[pid];
-else r.prices[pid]=Number(value);
-persist();
-}
-
-function deleteProduct(id){
-if(confirm("Supprimer ce produit ?")){
-db.products=db.products.filter(p=>p.id!==id);
-db.restaurants.forEach(r=>{if(r.prices)delete r.prices[id]});
-persist();
-}
-}
+function closeTicket(){document.getElementById("ticketModal").classList.remove("open")}
+function printTicket(){renderTicket();window.print()}
+function openTicketById(id){const t=db.tickets.find(x=>x.id===id);if(t)openTicket(t)}
 
 function renderHistory(){
-document.getElementById("historyList").innerHTML=db.tickets.length?
-`<table>
-<tr><th>Ticket</th><th>Restaurant</th><th>Date</th><th>Total</th><th></th></tr>
-${db.tickets.map(t=>`
-<tr><td>${t.number}</td><td>${esc(t.restaurantName)}</td>
-<td>${t.date} ${t.time}</td><td>${money(t.total)}</td>
-<td><button class="secondary" onclick="reprint('${t.id}')">Imprimer</button>
-<button class="danger" onclick="deleteTicket('${t.id}')">×</button></td>
-</tr>`).join("")}</table>`:"Aucun ticket.";
+ const el=document.getElementById("historyDate");if(!el)return;
+ const date=el.value,arr=tickets().filter(t=>!date||t.date===date);
+ document.getElementById("historyList").innerHTML=arr.length?
+ `<div class="tablewrap"><table><thead><tr><th>Ticket</th><th>Date / heure</th><th>Serveur</th><th>Paiement</th><th>Total TTC</th><th>Actions</th></tr></thead><tbody>
+ ${arr.map(t=>`<tr><td>${esc(t.number)}</td><td>${t.date} ${t.time}</td><td>${esc(t.server||"")}</td><td>${esc(t.payment)}</td><td><strong>${money(t.ttc)}</strong></td><td><button class="light smallbtn" onclick="openTicketById('${t.id}')">Voir / imprimer</button></td></tr>`).join("")}
+ </tbody></table></div>`:'<div class="empty">Aucune vente pour cette période.</div>';
 }
-
-function reprint(id){
-let t=db.tickets.find(x=>x.id===id);
-if(t)printTicket(t);
-}
-
-function deleteTicket(id){
-if(confirm("Supprimer ce ticket ?")){
-db.tickets=db.tickets.filter(t=>t.id!==id);
-persist();
-}
-}
-
 function renderStats(){
-let total=db.tickets.reduce((s,t)=>s+t.total,0);
-let vat=total*VAT/(100+VAT);
-document.getElementById("statistics").innerHTML=`
-<div class="stat">Nombre de tickets<b>${db.tickets.length}</b></div>
-<div class="stat">CA TTC<b>${money(total)}</b></div>
-<div class="stat">TVA incluse<b>${money(vat)}</b></div>`;
-document.getElementById("restaurantStats").innerHTML=
-db.restaurants.map(r=>{
-let ts=db.tickets.filter(t=>t.restaurantId===r.id);
-return `<p>${esc(r.name)} : <b>${money(ts.reduce((s,t)=>s+t.total,0))}</b></p>`;
-}).join("");
+ const arr=tickets(),sum=arr.reduce((s,t)=>s+t.ttc,0),vat=arr.reduce((s,t)=>s+t.vat,0);
+ document.getElementById("sCA").textContent=money(sum);
+ document.getElementById("sCount").textContent=arr.length;
+ document.getElementById("sAverage").textContent=money(arr.length?sum/arr.length:0);
+ document.getElementById("sVAT").textContent=money(vat);
+ const days=[];
+ for(let i=6;i>=0;i--){
+  const d=new Date();d.setDate(d.getDate()-i);
+  const key=d.toISOString().slice(0,10);
+  days.push({key,label:d.toLocaleDateString("fr-MA",{weekday:"short",day:"2-digit"}),value:arr.filter(t=>t.date===key).reduce((s,t)=>s+t.ttc,0)});
+ }
+ const max=Math.max(1,...days.map(d=>d.value));
+ document.getElementById("salesChart").innerHTML=days.map(d=>`
+ <div style="display:grid;grid-template-columns:65px 1fr 95px;gap:8px;align-items:center;margin:9px 0;font-size:12px">
+ <span>${d.label}</span><div style="height:14px;background:#edf1f6;border-radius:5px;overflow:hidden">
+ <div style="height:100%;width:${d.value/max*100}%;background:#d69b35"></div></div><strong>${money(d.value)}</strong></div>`).join("");
+ document.getElementById("recentSales").innerHTML=arr.slice(0,5).map(t=>`
+ <div class="row between" style="padding:8px;border-bottom:1px solid var(--border)">
+ <span>${t.date} · ${esc(t.number)}</span><strong>${money(t.ttc)}</strong></div>`).join("")||'<div class="empty">Aucune vente.</div>';
 }
 
+function saveSettings(){
+ db.settings.ticketStyle=document.getElementById("defaultTicket").value;
+ db.settings.showServer=document.getElementById("showServer").value;
+ persist();alert("Paramètres enregistrés.");
+}
 function exportData(){
-let a=document.createElement("a");
-a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));
-a.download="restaurant-pos-backup.json";
-a.click();
-URL.revokeObjectURL(a.href);
+ const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="POS-RESTAURANT-PRO-backup.json";a.click();URL.revokeObjectURL(a.href);
+}
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const rd=new FileReader();
+ rd.onload=()=>{
+  try{
+   const d=JSON.parse(rd.result);
+   if(!Array.isArray(d.restaurants)||!Array.isArray(d.products)||!Array.isArray(d.tickets))throw Error();
+   db=d;db.settings=db.settings||{};persist();renderAll();loadPrinterSettings();
+   alert("Sauvegarde restaurée.");
+  }catch(err){alert("Fichier de sauvegarde invalide.")}
+ };
+ rd.readAsText(f);
 }
 
-function importData(event){
-let file=event.target.files[0];
-if(!file)return;
-let reader=new FileReader();
-reader.onload=()=>{
-try{
-let d=JSON.parse(reader.result);
-if(!d.restaurants||!d.products||!d.tickets)throw Error();
-db=d;persist();alert("Importation réussie.");
-}catch(e){alert("Fichier invalide.");}
-};
-reader.readAsText(file);
+function loadPrinterSettings(){
+ const s=db.settings;
+ document.getElementById("paperSize").value=s.paperSize||"80";
+ document.getElementById("paperFont").value=s.paperFont||"normal";
+ document.getElementById("paperMargin").value=s.paperMargin||"3";
+ document.getElementById("printMethod").value=s.printMethod||"browser";
+ document.getElementById("ticketPaper").value=s.paperSize||"80";
+ applyPaperStyles();
+}
+function savePrinterSettings(){
+ db.settings.paperSize=document.getElementById("paperSize").value;
+ db.settings.paperFont=document.getElementById("paperFont").value;
+ db.settings.paperMargin=document.getElementById("paperMargin").value;
+ db.settings.printMethod=document.getElementById("printMethod").value;
+ persist();applyPaperStyles();if(currentTicket)renderTicket();
+}
+function setPaper(v){
+ db.settings.paperSize=v;
+ document.getElementById("paperSize").value=v;
+ document.getElementById("ticketPaper").value=v;
+ persist();applyPaperStyles();if(currentTicket)renderTicket();
+}
+function applyPaperStyles(){
+ const w=(db.settings.paperSize||"80")+"mm";
+ document.documentElement.style.setProperty("--paper-width",w);
+ document.body.classList.toggle("paper-58",w==="58mm");
+ const f=db.settings.paperFont||"normal";
+ const size=f==="small"?"10px":f==="large"?"14px":"12px";
+ const m=(db.settings.paperMargin||"3")+"mm";
+ document.querySelectorAll(".ticket").forEach(t=>{t.style.fontSize=size;t.style.padding=m});
 }
 
-init();
+// Bluetooth Web BLE : nécessite une imprimante BLE compatible.
+async function connectPrinter(){
+ const status=document.getElementById("printerStatus");
+ if(!navigator.bluetooth){
+  status.className="status warn";
+  status.textContent="Web Bluetooth indisponible. Utilisez Chrome Android récent en HTTPS et vérifiez la compatibilité BLE.";
+  return;
+ }
+ try{
+  status.textContent="Recherche de l'imprimante...";
+  bleDevice=await navigator.bluetooth.requestDevice({
+   acceptAllDevices:true,
+   optionalServices:["000018f0-0000-1000-8000-00805f9b34fb","0000ff00-0000-1000-8000-00805f9b34fb","49535343-fe7d-4ae5-8fa9-9fafd205e455"]
+  });
+  bleDevice.addEventListener("gattserverdisconnected",()=>{
+   bleCharacteristic=null;status.className="status warn";status.textContent="Imprimante déconnectée.";
+  });
+  const server=await bleDevice.gatt.connect();
+  const services=await server.getPrimaryServices();
+  for(const service of services){
+   const chars=await service.getCharacteristics();
+   const writable=chars.find(c=>c.properties.writeWithoutResponse||c.properties.write);
+   if(writable){bleCharacteristic=writable;break}
+  }
+  if(!bleCharacteristic)throw new Error("Aucune caractéristique Bluetooth inscriptible trouvée. Imprimante peut-être SPP ou protocole propriétaire.");
+  status.className="status ok";status.textContent="Connectée : "+(bleDevice.name||"Imprimante BLE");
+ }catch(e){
+  bleCharacteristic=null;status.className="status warn";
+  status.textContent="Connexion non établie : "+(e.message||e);
+ }
+}
+function disconnectPrinter(){
+ try{if(bleDevice?.gatt?.connected)bleDevice.gatt.disconnect()}catch(e){}
+ bleCharacteristic=null;
+ document.getElementById("printerStatus").className="status";
+ document.getElementById("printerStatus").textContent="Imprimante déconnectée.";
+}
+async function bleWrite(bytes){
+ if(!bleCharacteristic)throw new Error("Connectez d'abord une imprimante BLE compatible.");
+ const max=180;
+ for(let i=0;i<bytes.length;i+=max){
+  const part=bytes.slice(i,i+max);
+  if(bleCharacteristic.properties.writeWithoutResponse)await bleCharacteristic.writeValueWithoutResponse(part);
+  else await bleCharacteristic.writeValue(part);
+ }
+}
+function escposText(text){return new TextEncoder().encode(text)}
+async function testPrinter(){
+ try{
+  const init=new Uint8Array([27,64]),cut=new Uint8Array([10,10,10]);
+  const text=escposText("POS RESTAURANT PRO\nTEST D'IMPRESSION\nPapier : "+(db.settings.paperSize||"80")+" mm\nConnexion BLE OK\n\n\n");
+  const all=new Uint8Array(init.length+text.length+cut.length);
+  all.set(init);all.set(text,init.length);all.set(cut,init.length+text.length);
+  await bleWrite(all);
+  document.getElementById("printerStatus").className="status ok";
+  document.getElementById("printerStatus").textContent="Test envoyé à l'imprimante.";
+ }catch(e){alert("Test impossible : "+e.message)}
+}
+async function printTicketBluetooth(){
+ if(!currentTicket){alert("Aucun ticket ouvert.");return}
+ try{
+  const t=currentTicket;
+  const style=document.getElementById("ticketDate").value+" "+document.getElementById("ticketTime").value;
+  const lines=[
+   t.restaurantName,t.restaurantAddress||"",t.phone1||"",t.phone2||"",
+   "Ticket : "+t.number,"Date : "+style,
+   db.settings.showServer==="no"?"":"Serveur : "+(t.server||"—"),
+   "Commande : "+t.orderType,"--------------------------------",
+   ...t.items.map(i=>i.name+" x"+i.qty+"  "+money(i.price*i.qty)),
+   "--------------------------------","Total HT : "+money(t.ht),
+   "TVA 20% : "+money(t.vat),"TOTAL TTC : "+money(t.ttc),
+   "Paiement : "+t.payment,"Merci de votre visite !","\n\n\n"
+  ];
+  const bytes=escposText("\x1B\x40"+lines.filter(Boolean).join("\n"));
+  await bleWrite(bytes);alert("Ticket envoyé à l'imprimante BLE.");
+ }catch(e){alert("Impression Bluetooth impossible : "+e.message+". Essayez l'impression Android standard.")}
+}
+
+async function connectCloud(){
+ const url=document.getElementById("sbURL").value.trim(),key=document.getElementById("sbKEY").value.trim();
+ if(!url||!key){alert("Saisissez l'URL et la clé publique Supabase.");return}
+ if(!window.supabase){alert("Bibliothèque Supabase non chargée. Vérifiez Internet.");return}
+ try{
+  cloud=window.supabase.createClient(url,key);
+  const{error}=await cloud.from("app_state").select("id").eq("id","main").maybeSingle();
+  if(error)throw error;
+  localStorage.setItem("pos_sb_url",url);localStorage.setItem("pos_sb_key",key);
+  document.getElementById("cloudStatus").textContent="Supabase connecté.";
+  alert("Connexion Supabase réussie.");
+ }catch(e){cloud=null;alert("Connexion impossible : "+e.message)}
+}
+async function syncCloud(){
+ if(!cloud){alert("Connectez d'abord Supabase.");return}
+ try{
+  const{data,error}=await cloud.from("app_state").select("data").eq("id","main").maybeSingle();
+  if(error)throw error;
+  if(data?.data&&confirm("Restaurer les données présentes en ligne sur cet appareil ?")){
+   db=data.data;persist();renderAll();
+  }
+  const{error:saveError}=await cloud.from("app_state").upsert({id:"main",data:db,updated_at:new Date().toISOString()});
+  if(saveError)throw saveError;
+  document.getElementById("cloudStatus").textContent="Dernière synchronisation : "+new Date().toLocaleString("fr-MA");
+  alert("Synchronisation terminée.");
+ }catch(e){alert("Erreur de synchronisation : "+e.message)}
+}
+
+window.addEventListener("load",()=>{
+ const u=localStorage.getItem("pos_sb_url"),k=localStorage.getItem("pos_sb_key");
+ if(u&&k){document.getElementById("sbURL").value=u;document.getElementById("sbKEY").value=k}
+ init();
+});
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </body>
 </html>
