@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -61,71 +60,14 @@ th{background:#f7f8fa;color:#68758a}
 .modal{position:fixed;inset:0;background:#10182799;display:none;align-items:center;justify-content:center;padding:12px;z-index:20}
 .modal.open{display:flex}
 .modalbox{background:#fff;border-radius:14px;padding:18px;width:min(620px,100%);max-height:94vh;overflow:auto}
-
-/* NOUVEAU DESIGN DES TICKETS */
-.ticket{
- background:#fff;
- color:#111;
- width:80mm;
- max-width:100%;
- margin:auto;
- padding:4mm;
- font-family:Arial,sans-serif;
- font-size:14px;
- line-height:1.65;
- font-weight:500;
-}
-.ticket.center{text-align:center}
-.ticket .line{border-top:1px dashed #555;margin:13px 0}
-.ticket table{width:100%;min-width:0;border-collapse:collapse;margin:10px 0}
-.ticket th,.ticket td{
- padding:8px 3px;
- font-size:13px;
- line-height:1.5;
- background:#fff;
- color:#111;
- border-bottom:1px dashed #bbb;
-}
-.ticket th{font-weight:800}
-.ticket h2{
- font-size:23px;
- font-weight:900;
- line-height:1.25;
- margin:10px 0;
- text-align:center;
- text-transform:uppercase;
-}
-.ticket img{max-width:75px;max-height:70px;object-fit:contain;display:block;margin:0 auto 8px}
-.ticket-header{text-align:center;font-size:14px;line-height:1.7}
-.ticket-header strong{font-size:23px;font-weight:900;display:block;line-height:1.3;margin:8px 0}
-.ticket-meta{font-size:13px;line-height:1.8}
-.ticket-meta div{margin:3px 0}
-.ticket-items th:first-child,.ticket-items td:first-child{text-align:left;width:54%}
-.ticket-items th:nth-child(2),.ticket-items td:nth-child(2){text-align:center;width:13%}
-.ticket-items th:last-child,.ticket-items td:last-child{text-align:right;width:33%;white-space:nowrap}
-.ticket-summary{margin-top:10px}
-.ticket-summary .totalrow{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:8px;
- padding:7px 2px;
- font-size:14px;
- line-height:1.5;
-}
-.ticket-summary .totalrow span{text-align:left}
-.ticket-summary .totalrow strong{text-align:right;white-space:nowrap}
-.ticket-summary .t-total{
- font-size:19px;
- font-weight:900;
- border-top:2px solid #111;
- margin-top:7px;
- padding-top:12px;
-}
-.ticket-payment{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-top:10px}
-.ticket-footer{text-align:center;font-size:14px;line-height:1.8;margin-top:18px;font-weight:700}
-.ticket-design-2{border:2px solid #111;padding:7px}
-.ticket-design-3{font-family:Arial,sans-serif;letter-spacing:0}
+.ticket{background:#fff;color:#111;width:80mm;max-width:100%;margin:auto;padding:4mm;font-family:Arial,sans-serif;font-size:12px}
+.ticket.center{text-align:center}.ticket .line{border-top:1px dashed #555;margin:8px 0}
+.ticket table{min-width:0}.ticket th,.ticket td{padding:4px 1px;font-size:11px;background:#fff;color:#111}
+.ticket .t-total{font-size:15px;font-weight:bold}
+.ticket img{max-width:65px;max-height:60px;object-fit:contain}
+.ticket h2{font-size:18px;margin:5px 0}
+.ticket-design-2{border:1px solid #111;padding:7px}
+.ticket-design-3{font-family:monospace;letter-spacing:.1px}
 #ticketPreview{background:#e7ebf0;padding:12px;overflow:auto}
 .notice{font-size:12px;color:#64748b;line-height:1.5;background:#f1f5f9;padding:10px;border-radius:8px}
 .status{padding:9px;border-radius:8px;background:#f1f5f9;font-size:13px;margin:8px 0}
@@ -147,11 +89,6 @@ th{background:#f7f8fa;color:#68758a}
 .mobile-mode .mobile-only{display:block}
 .paper-58 .ticket{width:58mm;padding:3mm}
 .paper-58 #ticketPreview{max-width:100%}
-.paper-58 .ticket h2,.paper-58 .ticket-header strong{font-size:19px}
-.paper-58 .ticket{font-size:13px}
-.paper-58 .ticket th,.paper-58 .ticket td{font-size:11px;padding:6px 2px}
-.paper-58 .ticket-summary .totalrow{font-size:12px}
-.paper-58 .ticket-summary .t-total{font-size:16px}
 @media(max-width:1000px){.pos{grid-template-columns:1fr}.products{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:700px){
 .layout{display:block}.sidebar{width:100%;display:flex;overflow-x:auto;padding:7px}
@@ -435,6 +372,7 @@ const DEFAULT_PRODUCTS=[
 ["Tiramisu","Desserts",35],["Moelleux au chocolat","Desserts",60],["Tarte au citron","Desserts",40],["Salade de fruits","Desserts",25],["Crêpe chocolat","Desserts",30],["Cheesecake","Desserts",45],["Glace deux boules","Desserts",25],["Pâtisserie marocaine","Desserts",25]
 ];
 
+// Conservation de la clé de stockage de l'ancienne version.
 const STORAGE_KEY="restaurantPOS_PRO_V3";
 let db=loadDB(),activeCategory="Tous",cart=[],currentTicket=null,editingLogo="",cloud=null,bleDevice=null,bleCharacteristic=null;
 
@@ -452,12 +390,6 @@ function active(){return db.restaurants.find(r=>r.id===document.getElementById("
 function tickets(){let r=active();return db.tickets.filter(t=>!r||t.restaurantId===r.id)}
 function totals(items){const ttc=items.reduce((s,i)=>s+i.price*i.qty,0);return{ttc,ht:ttc/1.2,vat:ttc-ttc/1.2}}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-
-/* Enleve les accents uniquement dans les textes du ticket */
-function ticketText(s){
- return String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-}
-function ticketEsc(s){return esc(ticketText(s))}
 
 function updateTop(){const r=active();document.getElementById("topRestaurant").textContent=r?r.name:"Aucun restaurant sélectionné"}
 function init(){
@@ -631,76 +563,40 @@ function openTicket(t){
  setPaper(document.getElementById("ticketPaper").value);
  renderTicket();document.getElementById("ticketModal").classList.add("open");
 }
-
-/* NOUVELLE GENERATION DU TICKET */
 function renderTicket(){
  if(!currentTicket)return;
- const t=currentTicket;
- const style=document.getElementById("ticketStyle").value;
+ const t=currentTicket,style=document.getElementById("ticketStyle").value;
  const date=document.getElementById("ticketDate").value||t.date;
  const time=document.getElementById("ticketTime").value||t.time;
  const klass=style==="2"?"ticket-design-2":style==="3"?"ticket-design-3":"";
- const serverLine=db.settings.showServer==="no"?"":`<div>Serveur : ${ticketEsc(t.server||"—")}</div>`;
-
- const rows=t.items.map(i=>`
- <tr>
-  <td>${ticketEsc(i.name)}</td>
-  <td>${Number(i.qty)}</td>
-  <td>${money(i.price*i.qty)}</td>
- </tr>`).join("");
-
+ const serverLine=db.settings.showServer==="no"?"":`<div>Serveur : ${esc(t.server||"—")}</div>`;
  document.getElementById("ticketPreview").innerHTML=`
  <div class="ticket ${klass}">
-  <div class="ticket-header">
-   ${t.logo?`<img src="${t.logo}" alt="Logo du restaurant">`:""}
-   <strong>${ticketEsc(t.restaurantName)}</strong>
-   ${t.restaurantAddress?`<div>${ticketEsc(t.restaurantAddress)}</div>`:""}
-   ${t.phone1?`<div>Tel : ${ticketEsc(t.phone1)}</div>`:""}
-   ${t.phone2?`<div>Tel : ${ticketEsc(t.phone2)}</div>`:""}
-  </div>
-
-  <div class="line"></div>
-
-  <div class="ticket-meta">
-   <div><strong>Ticket :</strong> ${ticketEsc(t.number)}</div>
-   <div><strong>Date :</strong> ${ticketEsc(date)} &nbsp; <strong>Heure :</strong> ${ticketEsc(time)}</div>
-   ${serverLine}
-   <div><strong>Commande :</strong> ${ticketEsc(t.orderType||"Sur place")}</div>
-  </div>
-
-  <div class="line"></div>
-
-  <table class="ticket-items">
-   <thead>
-    <tr><th>Article</th><th>Qte</th><th>Montant</th></tr>
-   </thead>
-   <tbody>${rows}</tbody>
-  </table>
-
-  <div class="line"></div>
-
-  <div class="ticket-summary">
-   <div class="totalrow"><span>Total HT</span><strong>${money(t.ht)}</strong></div>
-   <div class="totalrow"><span>TVA 20%</span><strong>${money(t.vat)}</strong></div>
-   <div class="totalrow t-total"><span>TOTAL TTC</span><strong>${money(t.ttc)}</strong></div>
-  </div>
-
-  <div class="line"></div>
-
-  <div class="ticket-payment">
-   <strong>Paiement :</strong>
-   <span>${ticketEsc(t.payment)}</span>
-  </div>
-
-  <div class="ticket-footer">
-   Merci de votre visite !<br>
-   A bientot
-  </div>
+ <div class="${style==="1"?"center":""}">
+ ${t.logo?`<img src="${t.logo}">`:""}
+ <h2>${esc(t.restaurantName)}</h2>
+ ${t.restaurantAddress?`<div>${esc(t.restaurantAddress)}</div>`:""}
+ ${t.phone1?`<div>Tél: ${esc(t.phone1)}</div>`:""}
+ ${t.phone2?`<div>${esc(t.phone2)}</div>`:""}
+ </div>
+ <div class="line"></div>
+ <div>Ticket : ${esc(t.number)}</div>
+ <div>Date : ${date} ${time}</div>
+ ${serverLine}
+ <div>Commande : ${esc(t.orderType||"Sur place")}</div>
+ <div class="line"></div>
+ <table><thead><tr><th>Article</th><th>Qté</th><th>Prix</th></tr></thead>
+ <tbody>${t.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty}</td><td>${money(i.price*i.qty)}</td></tr>`).join("")}</tbody></table>
+ <div class="line"></div>
+ <div class="totalrow"><span>Total HT</span><strong>${money(t.ht)}</strong></div>
+ <div class="totalrow"><span>TVA 20%</span><strong>${money(t.vat)}</strong></div>
+ <div class="totalrow t-total"><span>TOTAL TTC</span><strong>${money(t.ttc)}</strong></div>
+ <div class="line"></div>
+ <div>Paiement : ${esc(t.payment)}</div>
+ <div class="center" style="margin-top:14px">Merci de votre visite !<br>À bientôt</div>
  </div>`;
-
  applyPaperStyles();
 }
-
 function saveTicketDate(){
  if(!currentTicket)return;
  currentTicket.date=document.getElementById("ticketDate").value;
@@ -795,12 +691,12 @@ function applyPaperStyles(){
  document.documentElement.style.setProperty("--paper-width",w);
  document.body.classList.toggle("paper-58",w==="58mm");
  const f=db.settings.paperFont||"normal";
- const size=f==="small"?"12px":f==="large"?"16px":"14px";
+ const size=f==="small"?"10px":f==="large"?"14px":"12px";
  const m=(db.settings.paperMargin||"3")+"mm";
  document.querySelectorAll(".ticket").forEach(t=>{t.style.fontSize=size;t.style.padding=m});
 }
 
-/* Bluetooth BLE */
+// Bluetooth Web BLE : nécessite une imprimante BLE compatible.
 async function connectPrinter(){
  const status=document.getElementById("printerStatus");
  if(!navigator.bluetooth){
@@ -864,21 +760,20 @@ async function printTicketBluetooth(){
   const t=currentTicket;
   const style=document.getElementById("ticketDate").value+" "+document.getElementById("ticketTime").value;
   const lines=[
-   ticketText(t.restaurantName),ticketText(t.restaurantAddress||""),t.phone1||"",t.phone2||"",
+   t.restaurantName,t.restaurantAddress||"",t.phone1||"",t.phone2||"",
    "Ticket : "+t.number,"Date : "+style,
-   db.settings.showServer==="no"?"":"Serveur : "+ticketText(t.server||""),
-   "Commande : "+ticketText(t.orderType),"--------------------------------",
-   ...t.items.map(i=>ticketText(i.name)+" x"+i.qty+"  "+money(i.price*i.qty)),
+   db.settings.showServer==="no"?"":"Serveur : "+(t.server||"—"),
+   "Commande : "+t.orderType,"--------------------------------",
+   ...t.items.map(i=>i.name+" x"+i.qty+"  "+money(i.price*i.qty)),
    "--------------------------------","Total HT : "+money(t.ht),
    "TVA 20% : "+money(t.vat),"TOTAL TTC : "+money(t.ttc),
-   "Paiement : "+ticketText(t.payment),"Merci de votre visite !","\n\n\n"
+   "Paiement : "+t.payment,"Merci de votre visite !","\n\n\n"
   ];
   const bytes=escposText("\x1B\x40"+lines.filter(Boolean).join("\n"));
   await bleWrite(bytes);alert("Ticket envoyé à l'imprimante BLE.");
  }catch(e){alert("Impression Bluetooth impossible : "+e.message+". Essayez l'impression Android standard.")}
 }
 
-let cloud=null;
 async function connectCloud(){
  const url=document.getElementById("sbURL").value.trim(),key=document.getElementById("sbKEY").value.trim();
  if(!url||!key){alert("Saisissez l'URL et la clé publique Supabase.");return}
